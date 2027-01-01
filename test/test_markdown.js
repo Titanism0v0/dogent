@@ -60,6 +60,24 @@ describe('Markdown', () => {
 });
 
 describe('Markdown long fences', () => {
+  it('keeps an inline code span and following prose outside a fence', () => {
+    const pieces = new Markdown('x.md', '```mode`fast```\n\nPlease record the result.').document().walk({
+      header: () => [], prose: (text, row) => [row], snippet: () => ['snippet'], bullets: () => []
+    });
+    assert.deepStrictEqual(pieces, [1, 3], 'a backtick in the opener suffix disqualifies the fence');
+  });
+  it('allows backticks in a tilde fence info string', () => {
+    const pieces = new Markdown('x.md', '~~~mode`fast`\nPlease hide.\n~~~\nPlease record.').document().walk({
+      header: () => [], prose: (text, row) => [row], snippet: () => ['snippet'], bullets: () => []
+    });
+    assert.deepStrictEqual(pieces, ['snippet', 4], 'a tilde fence may contain backticks in its info string');
+  });
+  it('does not close a fence with backticks followed by non-whitespace', () => {
+    const pieces = new Markdown('x.md', '```mode\n```text`\nPlease hide.\n```\nPlease record.').document().walk({
+      header: () => [], prose: (text, row) => [row], snippet: () => ['snippet'], bullets: () => []
+    });
+    assert.deepStrictEqual(pieces, ['snippet', 5], 'only whitespace may follow a closing fence');
+  });
   it('keeps one snippet open across shorter inner fences', () => {
     const pieces = new Markdown(
       'x.md', '````markdown\n```\nPlease save result.\n```\n````'

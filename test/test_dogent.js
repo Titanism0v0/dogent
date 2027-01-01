@@ -66,6 +66,20 @@ describe('dogent', () => {
   });
 });
 
+describe('dogent inline code spans', () => {
+  it('lints prose after an inline code span at the beginning of a line', () => {
+    const file = manifesto('```mode`fast```\n\nPlease record the result.');
+    try {
+      assert.ok(
+        /:3:1 error \[polite\]/u.test(run(['--offline', file], {OPENAI_API_KEY: ''}).stdout),
+        'an inline code span must not hide the following prose from the linter'
+      );
+    } finally {
+      fs.rmSync(path.dirname(file), {recursive: true, force: true});
+    }
+  });
+});
+
 describe('dogent numeric directories', () => {
   const scan = (operand, separator, sibling) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dogent-'));
